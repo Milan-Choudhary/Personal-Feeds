@@ -1,12 +1,76 @@
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import Loader from '../components/Loader.jsx';
+import api from '../services/api.js';
+import { formatDate } from '../utils/helpers.js';
 
-export default function ArticleView() {
+const fallbackImage =
+  'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1400&q=80';
+
+const ArticleView = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const [article, setArticle] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const loadArticle = async () => {
+      try {
+        const { data } = await api.get(`/articles/${id}`);
+        setArticle(data.article);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Unable to load article.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadArticle();
+  }, [id]);
+
+  if (loading) return <Loader label="Loading article" />;
+  if (error) return <p className="alert alert-error page-alert">{error}</p>;
+  if (!article) return <p className="empty-state">Article not found.</p>;
 
   return (
-    <section>
-      <h1>Article {id}</h1>
-      <p>Article details and content will display here.</p>
-    </section>
+    <article className="article-view">
+      <div className="article-view-header">
+        <span className="tag">{article.category}</span>
+        <h1>{article.title}</h1>
+        <p>{article.summary}</p>
+        <div className="meta-row">
+          <span>By {article.author}</span>
+          <span>{formatDate(article.createdAt)}</span>
+        </div>
+      </div>
+      <img src={article.image || fallbackImage} alt="" className="article-hero-image" />
+      {article.canRead ? (
+        <div className="article-content">
+          {article.content.split('\n').map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      ) : (
+        <aside className="reading-gate" aria-labelledby="reading-gate-title">
+          <p className="eyebrow">Members only</p>
+          <h2 id="reading-gate-title">Create an account to continue reading.</h2>
+          <p>
+            Article previews are public, but full stories are available after sign in so your reading history,
+            preferences, and saved feed stay connected to your account.
+          </p>
+          <div className="gate-actions">
+            <Link className="button button-primary" to="/register" state={{ from: location }}>
+              Create account
+            </Link>
+            <Link className="button button-secondary" to="/login" state={{ from: location }}>
+              Sign in
+            </Link>
+          </div>
+        </aside>
+      )}
+    </article>
   );
-}
+};
+
+export default ArticleView;

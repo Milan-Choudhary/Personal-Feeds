@@ -1,19 +1,32 @@
-import User from '../models/User.js';
+import { getOrCreatePreferences, savePreferences, updateUserProfile } from '../services/userService.js';
 
-export async function getUser(req, res, next) {
-  try {
-    const user = await User.findById(req.userId).select('-password');
-    res.json(user);
-  } catch (err) {
-    next(err);
-  }
-}
+export const getProfile = async (req, res) => {
+  res.json({ user: req.user });
+};
 
-export async function updateUser(req, res, next) {
+export const updateProfile = async (req, res, next) => {
   try {
-    const user = await User.findByIdAndUpdate(req.userId, req.body, { new: true }).select('-password');
-    res.json(user);
-  } catch (err) {
-    next(err);
+    const user = await updateUserProfile(req.user._id, req.body);
+    return res.json({ user });
+  } catch (error) {
+    next(error);
   }
-}
+};
+
+export const getPreferences = async (req, res, next) => {
+  try {
+    const preference = await getOrCreatePreferences(req.user._id);
+    return res.json({ preference });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updatePreferences = async (req, res, next) => {
+  try {
+    const preference = await savePreferences(req.user._id, req.body);
+    return res.json({ preference });
+  } catch (error) {
+    next(error);
+  }
+};

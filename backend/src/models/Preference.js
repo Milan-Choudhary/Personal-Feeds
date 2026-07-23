@@ -1,9 +1,32 @@
 import mongoose from 'mongoose';
 
-const preferenceSchema = new mongoose.Schema({
-  writingTone: { type: String, default: 'professional' },
-  articleLength: { type: String, default: 'medium' },
-  topics: [String],
-});
+const preferenceSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      unique: true
+    },
+    categories: {
+      type: [String],
+      default: []
+    },
+    readingTime: {
+      type: String,
+      enum: ['short', 'medium', 'long', 'any'],
+      default: 'any'
+    },
+    favoriteTopics: {
+      type: [String],
+      default: []
+    }
+  },
+  {
+    timestamps: true,
+    versionKey: false
+  }
+);
 
-export default mongoose.model('Preference', preferenceSchema);
+export const Preference = mongoose.model('Preference', preferenceSchema);
+

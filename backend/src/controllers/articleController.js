@@ -1,29 +1,90 @@
-import * as articleService from '../services/articleService.js';
+import {
+  createArticle,
+  deleteArticle,
+  getArticleById,
+  getArticles,
+  getArticlesByOwner,
+  updateArticle
+} from '../services/articleService.js';
 
-export async function getArticles(req, res, next) {
+export const listArticles = async (req, res, next) => {
   try {
-    const articles = await articleService.getArticles();
-    res.json(articles);
-  } catch (err) {
-    next(err);
+    const articles = await getArticles(req.query);
+    res.json({ articles });
+  } catch (error) {
+    next(error);
   }
-}
+};
 
-export async function getArticleById(req, res, next) {
+export const showArticle = async (req, res, next) => {
   try {
-    const article = await articleService.getArticleById(req.params.id);
-    if (!article) return res.status(404).json({ message: 'Article not found' });
-    res.json(article);
-  } catch (err) {
-    next(err);
-  }
-}
+    const article = await getArticleById(req.params.id);
 
-export async function createArticle(req, res, next) {
-  try {
-    const article = await articleService.createArticle(req.body);
-    res.status(201).json(article);
-  } catch (err) {
-    next(err);
+    if (!article) {
+      return res.status(404).json({ message: 'Article not found' });
+    }
+
+    const articleResponse = article.toObject();
+    const canRead = Boolean(req.user);
+
+    if (!canRead) {
+      delete articleResponse.content;
+    }
+
+    return res.json({
+      article: {
+        ...articleResponse,
+        canRead,
+        requiresAccount: !canRead
+      }
+    });
+  } catch (error) {
+    next(error);
   }
-}
+};
+
+export const createNewArticle = async (req, res, next) => {
+  try {
+    const article = await createArticle(req.body, req.user._id);
+    return res.status(201).json({ article });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const editArticle = async (req, res, next) => {
+  try {
+    const article = await updateArticle(req.params.id, req.body, req.user._id);
+
+    if (!article) {
+      return res.status(404).json({ message: 'Article not found or not owned by user' });
+    }
+
+    return res.json({ article });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const removeArticle = async (req, res, next) => {
+  try {
+    const article = await deleteArticle(req.params.id, req.user._id);
+
+    if (!article) {
+      return res.status(404).json({ message: 'Article not found or not owned by user' });
+    }
+
+    return res.json({ message: 'Article deleted' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listMyArticles = async (req, res, next) => {
+  try {
+    const articles = await getArticlesByOwner(req.user._id);
+    return res.json({ articles });
+  } catch (error) {
+    next(error);
+  }
+};

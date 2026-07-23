@@ -1,13 +1,14 @@
 import mongoose from 'mongoose';
-import { MONGODB_URI } from './env.js';
+import { env } from './env.js';
+import { logger } from '../utils/logger.js';
 
-export async function connectDB() {
-  if (!MONGODB_URI) {
-    throw new Error('MONGODB_URI is not defined');
+export const connectDB = async () => {
+  try {
+    const connection = await mongoose.connect(env.mongoUri);
+    logger.info(`MongoDB connected: ${connection.connection.host}`);
+  } catch (error) {
+    logger.error(`MongoDB connection failed: ${error.message}`);
+    process.exit(1);
   }
+};
 
-  await mongoose.connect(MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
-}

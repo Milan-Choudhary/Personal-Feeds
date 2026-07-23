@@ -1,11 +1,20 @@
-import { Router } from 'express';
-import { getArticles, getArticleById, createArticle } from '../controllers/articleController.js';
-import authMiddleware from '../middleware/authMiddleware.js';
+import express from 'express';
+import {
+  createNewArticle,
+  editArticle,
+  listArticles,
+  removeArticle,
+  showArticle
+} from '../controllers/articleController.js';
+import { optionalAuth, protect } from '../middleware/authMiddleware.js';
+import { validateObjectId } from '../middleware/validateObjectId.js';
 
-const router = Router();
+const router = express.Router();
 
-router.get('/', getArticles);
-router.get('/:id', getArticleById);
-router.post('/', authMiddleware, createArticle);
+router.get('/', listArticles);
+router.get('/:id', optionalAuth, validateObjectId('id'), showArticle);
+router.post('/', protect, createNewArticle);
+router.put('/:id', protect, validateObjectId('id'), editArticle);
+router.delete('/:id', protect, validateObjectId('id'), removeArticle);
 
 export default router;

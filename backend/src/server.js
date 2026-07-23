@@ -1,15 +1,11 @@
 import app from './app.js';
 import { connectDB } from './config/db.js';
-import { PORT } from './config/env.js';
+import { env } from './config/env.js';
+import { logger } from './utils/logger.js';
 
-async function startServer() {
-  await connectDB();
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
-}
+await connectDB();
 
-startServer().catch(err => {
-  console.error('Server failed to start', err);
-  process.exit(1);
+app.listen(env.port, () => {
+  logger.info(`Server running on port ${env.port}`);
 });
+

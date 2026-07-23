@@ -1,17 +1,41 @@
 import { useEffect, useState } from 'react';
-import { fetchArticles } from '../services/api';
+import api from '../services/api.js';
 
-export default function useFetchArticles() {
+export const useFetchArticles = (endpoint = '/articles') => {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    fetchArticles()
-      .then(setArticles)
-      .catch(err => setError(err.message || 'Unable to load articles'))
-      .finally(() => setLoading(false));
-  }, []);
+    let active = true;
 
-  return { articles, loading, error };
-}
+    const fetchArticles = async () => {
+      try {
+        setLoading(true);
+        const { data } = await api.get(endpoint);
+
+        if (active) {
+          setArticles(data.articles || []);
+          setError('');
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.response?.data?.message || 'Unable to load articles');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchArticles();
+
+    return () => {
+      active = false;
+    };
+  }, [endpoint]);
+
+  return { articles, loading, error, setArticles };
+};
+

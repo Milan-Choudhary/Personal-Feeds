@@ -1,9 +1,29 @@
-export async function fetchArticles() {
-  const response = await fetch('/api/articles');
+import axios from 'axios';
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch articles');
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('personalFeedToken');
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
-  return response.json();
-}
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('personalFeedToken');
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default api;
+
