@@ -8,6 +8,20 @@ export const formatDate = (date) => {
   }).format(new Date(date));
 };
 
+export const isArticleUpdated = (article = {}) => {
+  if (!article?.updatedAt || !article?.createdAt) return false;
+
+  return new Date(article.updatedAt).getTime() !== new Date(article.createdAt).getTime();
+};
+
+export const estimateReadTime = (article = {}) => {
+  const text = [article.title, article.summary, article.content].filter(Boolean).join(' ');
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 220));
+
+  return `${minutes} min read`;
+};
+
 export const getInitials = (name = '') => {
   return name
     .split(' ')
@@ -23,4 +37,3 @@ export const parseTopicInput = (value) => {
     .map((item) => item.trim())
     .filter(Boolean);
 };
-

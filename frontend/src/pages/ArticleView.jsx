@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import Loader from '../components/Loader.jsx';
 import api from '../services/api.js';
-import { formatDate } from '../utils/helpers.js';
+import { formatDate, isArticleUpdated } from '../utils/helpers.js';
 
 const fallbackImage =
   'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1400&q=80';
@@ -33,6 +33,8 @@ const ArticleView = () => {
   if (error) return <p className="alert alert-error page-alert">{error}</p>;
   if (!article) return <p className="empty-state">Article not found.</p>;
 
+  const isUpdated = isArticleUpdated(article);
+
   return (
     <article className="article-view">
       <div className="article-view-header">
@@ -42,6 +44,7 @@ const ArticleView = () => {
         <div className="meta-row">
           <span>By {article.author}</span>
           <span>{formatDate(article.createdAt)}</span>
+          {isUpdated && <span className="updated-pill">Updated {formatDate(article.updatedAt)}</span>}
         </div>
       </div>
       <img src={article.image || fallbackImage} alt="" className="article-hero-image" />

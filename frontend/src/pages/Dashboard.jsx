@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Trash2, UserRound, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, UserRound, X } from 'lucide-react';
 import ArticleCard from '../components/ArticleCard.jsx';
-import Loader from '../components/Loader.jsx';
+import ArticleCardSkeleton from '../components/ArticleCardSkeleton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useFetchArticles } from '../hooks/useFetchArticles.js';
 import api from '../services/api.js';
@@ -25,25 +25,65 @@ const Dashboard = () => {
   const [form, setForm] = useState(initialArticleForm);
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [editingArticleId, setEditingArticleId] = useState(null);
+  const [categoryInput, setCategoryInput] = useState('');
 
-  const openForm = () => {
+  const resetForm = () => {
+    setForm(initialArticleForm);
+    setEditingArticleId(null);
+    setCategoryInput('');
+    setShowForm(false);
+    setFormError('');
+  };
+
+  const openCreateForm = () => {
     setForm((current) => ({
       ...current,
       author: current.author || user?.name || ''
     }));
+    setEditingArticleId(null);
+    setShowForm(true);
+  };
+
+  const openEditForm = (article) => {
+    const category = article.category || '';
+    setForm({
+      title: article.title || '',
+      summary: article.summary || '',
+      content: article.content || '',
+      category,
+      author: article.author || user?.name || '',
+      image: article.image || ''
+    });
+    setEditingArticleId(article._id);
+    setCategoryInput(articleCategories.includes(category) ? '' : category);
     setShowForm(true);
   };
 
   const handleChange = (event) => {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+
+    if (name === 'category') {
+      setForm((current) => ({ ...current, category: value }));
+      setCategoryInput(value);
+      return;
+    }
+
+    setForm((current) => ({ ...current, [name]: value }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
 
+    const categoryValue = form.category.trim() || categoryInput.trim();
+    const submission = {
+      ...form,
+      category: categoryValue
+    };
+
     const requiredFields = ['title', 'summary', 'content', 'category', 'author'];
-    const missingField = requiredFields.find((field) => !form[field].trim());
+    const missingField = requiredFields.find((field) => !submission[field].trim());
 
     if (missingField) {
       setFormError('Title, summary, content, category, and author are required.');
@@ -52,12 +92,19 @@ const Dashboard = () => {
 
     try {
       setSubmitting(true);
-      const { data } = await api.post('/articles', form);
-      setArticles((current) => [data.article, ...current]);
-      setForm(initialArticleForm);
-      setShowForm(false);
+      const { data } = editingArticleId
+        ? await api.put(`/articles/${editingArticleId}`, submission)
+        : await api.post('/articles', submission);
+
+      if (editingArticleId) {
+        setArticles((current) => current.map((article) => (article._id === editingArticleId ? data.article : article)));
+      } else {
+        setArticles((current) => [data.article, ...current]);
+      }
+
+      resetForm();
     } catch (err) {
-      setFormError(err.response?.data?.message || 'Unable to create article.');
+      setFormError(err.response?.data?.message || (editingArticleId ? 'Unable to update article.' : 'Unable to create article.'));
     } finally {
       setSubmitting(false);
     }
@@ -94,7 +141,7 @@ const Dashboard = () => {
           <button
             className="button button-primary"
             type="button"
-            onClick={() => (showForm ? setShowForm(false) : openForm())}
+            onClick={() => (showForm ? resetForm() : openCreateForm())}
           >
             {showForm ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
             {showForm ? 'Close' : 'New article'}
@@ -104,8 +151,9 @@ const Dashboard = () => {
         {showForm && (
           <form className="settings-panel article-form" onSubmit={handleSubmit}>
             <div className="form-note">
-              New articles are listed publicly. Visitors can see the title, image, author, category, and summary,
-              while the full story stays available to signed-in readers.
+              {editingArticleId
+                ? 'Update the article details below. Readers will see the refreshed content and an updated marker.'
+                : 'New articles are listed publicly. Visitors can see the title, image, author, category, and summary, while the full story stays available to signed-in readers.'}
             </div>
             {formError && <p className="alert alert-error">{formError}</p>}
             <div className="form-grid">
@@ -173,34 +221,53 @@ const Dashboard = () => {
               </label>
             </div>
             <button type="submit" className="button button-primary" disabled={submitting}>
-              {submitting ? 'Publishing...' : 'Publish article'}
+              {submitting ? (editingArticleId ? 'Updating...' : 'Publishing...') : editingArticleId ? 'Update article' : 'Publish article'}
             </button>
           </form>
         )}
 
         {!showForm && formError && <p className="alert alert-error">{formError}</p>}
-        {loading && <Loader label="Loading your articles" />}
+        {loading && (
+          <div className="article-grid" role="status" aria-live="polite" aria-label="Loading your articles">
+            {Array.from({ length: 3 }, (_, index) => (
+              <ArticleCardSkeleton key={index} />
+            ))}
+          </div>
+        )}
         {error && <p className="alert alert-error">{error}</p>}
         {!loading && !articles.length && (
           <p className="empty-state">No articles yet. Create one here and it will appear on the public home page.</p>
         )}
 
-        <div className="article-grid">
-          {articles.map((article) => (
-            <div key={article._id} className="managed-article">
-              <ArticleCard article={article} />
-              <button
-                className="button button-danger"
-                type="button"
-                onClick={() => handleDelete(article._id)}
-                aria-label={`Delete ${article.title}`}
-              >
-                <Trash2 size={18} aria-hidden="true" />
-                Delete
-              </button>
-            </div>
-          ))}
-        </div>
+        {!loading && (
+          <div className="article-grid">
+            {articles.map((article) => (
+              <div key={article._id} className="managed-article">
+                <ArticleCard article={article} />
+                <div className="managed-article-actions">
+                  <button
+                    className="button button-secondary"
+                    type="button"
+                    onClick={() => openEditForm(article)}
+                    aria-label={`Edit ${article.title}`}
+                  >
+                    <Pencil size={18} aria-hidden="true" />
+                    Edit
+                  </button>
+                  <button
+                    className="button button-danger"
+                    type="button"
+                    onClick={() => handleDelete(article._id)}
+                    aria-label={`Delete ${article.title}`}
+                  >
+                    <Trash2 size={18} aria-hidden="true" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </main>
     </section>
   );

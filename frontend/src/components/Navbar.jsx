@@ -1,9 +1,11 @@
-import { BookOpen, LayoutDashboard, LogIn, LogOut, SlidersHorizontal, UserRound } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LogIn, LogOut, Moon, SlidersHorizontal, Sun, UserRound } from 'lucide-react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 
 const Navbar = () => {
   const { isAuthenticated, logout, user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -42,6 +44,15 @@ const Navbar = () => {
         </div>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+          </button>
           {isAuthenticated ? (
             <button type="button" className="icon-button" onClick={handleLogout} aria-label="Log out">
               <LogOut size={19} aria-hidden="true" />
@@ -59,4 +70,3 @@ const Navbar = () => {
 };
 
 export default Navbar;
-
