@@ -93,7 +93,8 @@ main {
 }
 
 .nav {
-  width: min(1180px, calc(100% - 32px));
+  width: calc(100% - 64px);
+  max-width: 1180px;
   margin: 0 auto;
   min-height: 72px;
   display: flex;
@@ -228,12 +229,13 @@ main {
 .content-section,
 .article-view,
 .dashboard-layout {
-  width: min(1180px, calc(100% - 32px));
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
 }
 
 .content-section {
-  padding: 56px 0;
+  padding: 56px 32px;
 }
 
 .narrow {
@@ -279,8 +281,8 @@ main {
 
 .article-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
 }
 
 .article-card {
@@ -295,10 +297,14 @@ main {
     transform 180ms ease;
 }
 
+html[data-theme="dark"] .article-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
 .article-card:hover {
   border-color: color-mix(in srgb, var(--primary) 42%, var(--line));
-  box-shadow: 0 20px 60px rgb(22 36 31 / 16%);
-  transform: translateY(-3px);
+  box-shadow: 0 20px 70px rgb(22 36 31 / 14%);
+  transform: translateY(-4px);
 }
 
 .article-image-link {
@@ -321,19 +327,19 @@ main {
 }
 
 .article-body {
-  padding: 18px;
+  padding: 1.5rem;
 }
 
 .article-body h2 {
-  margin: 14px 0 10px;
-  font-size: 1.25rem;
+  margin: 0 0 0.85rem;
+  font-size: 1.3rem;
   line-height: 1.2;
 }
 
 .article-body p {
-  margin: 0 0 16px;
+  margin: 0 0 1.25rem;
   color: var(--muted);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .article-card-footer {
@@ -387,8 +393,8 @@ main {
 }
 
 .article-author {
-  color: var(--text);
-  font-weight: 750;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .text-link {
@@ -400,6 +406,26 @@ main {
   white-space: nowrap;
 }
 
+.text-link.primary-action {
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 800;
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.text-link.primary-action:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgb(31 111 99 / 14%);
+}
+
+.text-link.primary-action svg {
+  color: #ffffff;
+  stroke: currentColor;
+}
+
 .text-link:hover {
   color: var(--primary-dark);
 }
@@ -407,7 +433,7 @@ main {
 .meta-row {
   gap: 14px;
   flex-wrap: wrap;
-  color: var(--muted);
+  color: rgb(105 119 131 / 0.75);
   font-size: 0.9rem;
 }
 
@@ -769,6 +795,8 @@ a:focus-visible {
   border-bottom: 1px solid var(--line);
   padding: 0 0 12px;
   background: var(--bg);
+  width: calc(100% - 64px);
+  max-width: 1180px;
 }
 
 .category-filter button {

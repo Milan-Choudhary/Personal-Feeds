@@ -101,7 +101,7 @@ const ArticleCard = ({ article }) => {
                 {liked ? 'Liked' : 'Like'}
               </button>
             )}
-            <Link to={`/articles/${article._id}`} className="text-link">
+            <Link to={`/articles/${article._id}`} className="text-link primary-action">
               {isAuthenticated ? (
                 <MoveRight size={16} aria-hidden="true" />
               ) : (
