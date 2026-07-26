@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock3, LockKeyhole, MoveRight, Timer } from 'lucide-react';
+import { Bookmark, Clock3, Heart, LockKeyhole, MoveRight, Timer } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import api from '../services/api.js';
 import { estimateReadTime, formatDate, isArticleUpdated } from '../utils/helpers.js';
 
 const fallbackImage =
@@ -9,6 +11,44 @@ const fallbackImage =
 const ArticleCard = ({ article }) => {
   const { isAuthenticated } = useAuth();
   const isUpdated = isArticleUpdated(article);
+  const [saved, setSaved] = useState(article.saved || false);
+  const [liked, setLiked] = useState(article.liked || false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setSaved(Boolean(article.saved));
+    setLiked(Boolean(article.liked));
+  }, [article.saved, article.liked]);
+
+  const handleToggleBookmark = async () => {
+    if (!isAuthenticated || busy) return;
+
+    setBusy(true);
+
+    try {
+      await api.post(`/users/articles/${article._id}/bookmark`);
+      setSaved((current) => !current);
+    } catch {
+      // ignore failures silently
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleLike = async () => {
+    if (!isAuthenticated || busy) return;
+
+    setBusy(true);
+
+    try {
+      await api.post(`/users/articles/${article._id}/like`);
+      setLiked((current) => !current);
+    } catch {
+      // ignore failures silently
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <article className="article-card">
@@ -36,14 +76,40 @@ const ArticleCard = ({ article }) => {
         <p>{article.summary}</p>
         <div className="article-card-footer">
           <span className="article-author">By {article.author}</span>
-          <Link to={`/articles/${article._id}`} className="text-link">
-            {isAuthenticated ? (
-              <MoveRight size={16} aria-hidden="true" />
-            ) : (
-              <LockKeyhole size={15} aria-hidden="true" />
+          <div className="article-card-actions">
+            {isAuthenticated && (
+              <button
+                type="button"
+                className={`button button-secondary ${saved ? 'active-action saved-action' : ''}`}
+                onClick={handleToggleBookmark}
+                disabled={busy}
+                aria-pressed={saved}
+              >
+                <Bookmark size={16} className="action-icon" aria-hidden="true" />
+                {saved ? 'Saved' : 'Save'}
+              </button>
             )}
-            {isAuthenticated ? 'Read' : 'Preview'}
-          </Link>
+            {isAuthenticated && (
+              <button
+                type="button"
+                className={`button button-secondary ${liked ? 'active-action liked-action' : ''}`}
+                onClick={handleToggleLike}
+                disabled={busy}
+                aria-pressed={liked}
+              >
+                <Heart size={16} className="action-icon" aria-hidden="true" />
+                {liked ? 'Liked' : 'Like'}
+              </button>
+            )}
+            <Link to={`/articles/${article._id}`} className="text-link">
+              {isAuthenticated ? (
+                <MoveRight size={16} aria-hidden="true" />
+              ) : (
+                <LockKeyhole size={15} aria-hidden="true" />
+              )}
+              {isAuthenticated ? 'Read' : 'Preview'}
+            </Link>
+          </div>
         </div>
       </div>
     </article>

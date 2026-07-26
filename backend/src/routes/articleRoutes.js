@@ -11,7 +11,7 @@ import { validateObjectId } from '../middleware/validateObjectId.js';
 
 const router = express.Router();
 
-router.get('/', listArticles);
+router.get('/', optionalAuth, listArticles);
 router.get('/:id', optionalAuth, validateObjectId('id'), showArticle);
 router.post('/', protect, createNewArticle);
 router.put('/:id', protect, validateObjectId('id'), editArticle);

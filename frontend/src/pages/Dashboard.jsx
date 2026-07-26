@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useFetchArticles } from '../hooks/useFetchArticles.js';
 import api from '../services/api.js';
 
-const articleCategories = ['Technology', 'Design', 'Business', 'Science', 'Culture', 'Health'];
+const defaultArticleCategories = ['Technology', 'Design', 'Business', 'Science', 'Culture', 'Health'];
 
 const initialArticleForm = {
   title: '',
@@ -21,17 +21,18 @@ const initialArticleForm = {
 const Dashboard = () => {
   const { user } = useAuth();
   const { articles, loading, error, setArticles } = useFetchArticles('/users/articles');
+  const [categoryOptions, setCategoryOptions] = useState(defaultArticleCategories);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(initialArticleForm);
+  const [customCategory, setCustomCategory] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [editingArticleId, setEditingArticleId] = useState(null);
-  const [categoryInput, setCategoryInput] = useState('');
 
   const resetForm = () => {
     setForm(initialArticleForm);
     setEditingArticleId(null);
-    setCategoryInput('');
+    setCustomCategory('');
     setShowForm(false);
     setFormError('');
   };
@@ -47,16 +48,21 @@ const Dashboard = () => {
 
   const openEditForm = (article) => {
     const category = article.category || '';
+
+    if (category && !categoryOptions.some((option) => option.toLowerCase() === category.toLowerCase())) {
+      setCategoryOptions((current) => [...current, category]);
+    }
+
     setForm({
       title: article.title || '',
       summary: article.summary || '',
       content: article.content || '',
-      category,
+      category: categoryOptions.some((option) => option.toLowerCase() === category.toLowerCase()) ? category : '__custom__',
       author: article.author || user?.name || '',
       image: article.image || ''
     });
+    setCustomCategory(category && !categoryOptions.some((option) => option.toLowerCase() === category.toLowerCase()) ? category : '');
     setEditingArticleId(article._id);
-    setCategoryInput(articleCategories.includes(category) ? '' : category);
     setShowForm(true);
   };
 
@@ -65,18 +71,24 @@ const Dashboard = () => {
 
     if (name === 'category') {
       setForm((current) => ({ ...current, category: value }));
-      setCategoryInput(value);
+      if (value !== '__custom__') {
+        setCustomCategory('');
+      }
       return;
     }
 
     setForm((current) => ({ ...current, [name]: value }));
   };
 
+  const handleCustomCategoryChange = (event) => {
+    setCustomCategory(event.target.value);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
 
-    const categoryValue = form.category.trim() || categoryInput.trim();
+    const categoryValue = form.category === '__custom__' ? customCategory.trim() : form.category.trim();
     const submission = {
       ...form,
       category: categoryValue
@@ -95,6 +107,10 @@ const Dashboard = () => {
       const { data } = editingArticleId
         ? await api.put(`/articles/${editingArticleId}`, submission)
         : await api.post('/articles', submission);
+
+      if (categoryValue && !categoryOptions.some((option) => option.toLowerCase() === categoryValue.toLowerCase())) {
+        setCategoryOptions((current) => [...current, categoryValue]);
+      }
 
       if (editingArticleId) {
         setArticles((current) => current.map((article) => (article._id === editingArticleId ? data.article : article)));
@@ -172,13 +188,27 @@ const Dashboard = () => {
                 Category
                 <select name="category" value={form.category} onChange={handleChange} required>
                   <option value="">Select a category</option>
-                  {articleCategories.map((category) => (
+                  {categoryOptions.map((category) => (
                     <option key={category} value={category}>
                       {category}
                     </option>
                   ))}
+                  <option value="__custom__">Add new category</option>
                 </select>
               </label>
+              {form.category === '__custom__' && (
+                <label>
+                  New category
+                  <input
+                    type="text"
+                    name="customCategory"
+                    value={customCategory}
+                    onChange={handleCustomCategoryChange}
+                    placeholder="Enter category name"
+                    required
+                  />
+                </label>
+              )}
             </div>
             <label>
               Summary

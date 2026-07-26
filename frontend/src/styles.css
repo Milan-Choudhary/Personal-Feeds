@@ -343,6 +343,49 @@ main {
   gap: 14px;
 }
 
+.article-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.article-card-actions .button-secondary {
+  min-height: 38px;
+  padding: 0 12px;
+}
+
+.article-card-actions .active-action {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border-color: var(--primary);
+}
+
+.article-card-actions .saved-action {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+
+.article-card-actions .saved-action .action-icon,
+.article-view-actions .saved-action .action-icon {
+  color: var(--primary);
+  stroke: var(--primary);
+  fill: currentColor;
+}
+
+.article-card-actions .liked-action {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.article-card-actions .liked-action .action-icon,
+.article-view-actions .liked-action .action-icon {
+  color: var(--danger);
+  stroke: var(--danger);
+  fill: currentColor;
+}
+
 .article-author {
   color: var(--text);
   font-weight: 750;
@@ -534,6 +577,13 @@ a:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.article-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
 }
 
 .updated-pill {

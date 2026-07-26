@@ -10,7 +10,21 @@ import {
 export const listArticles = async (req, res, next) => {
   try {
     const articles = await getArticles(req.query);
-    res.json({ articles });
+    const savedIds = new Set(req.user?.savedArticles?.map((id) => String(id)) || []);
+    const likedIds = new Set(req.user?.likedArticles?.map((id) => String(id)) || []);
+
+    const responseArticles = articles.map((article) => {
+      const articleObject = article.toObject ? article.toObject() : article;
+
+      return {
+        ...articleObject,
+        saved: Boolean(savedIds.has(String(articleObject._id))),
+        liked: Boolean(likedIds.has(String(articleObject._id))),
+        canRead: Boolean(req.user)
+      };
+    });
+
+    res.json({ articles: responseArticles });
   } catch (error) {
     next(error);
   }
@@ -26,6 +40,8 @@ export const showArticle = async (req, res, next) => {
 
     const articleResponse = article.toObject();
     const canRead = Boolean(req.user);
+    const saved = Boolean(req.user?.savedArticles?.some((id) => String(id) === String(article._id)));
+    const liked = Boolean(req.user?.likedArticles?.some((id) => String(id) === String(article._id)));
 
     if (!canRead) {
       delete articleResponse.content;
@@ -35,6 +51,8 @@ export const showArticle = async (req, res, next) => {
       article: {
         ...articleResponse,
         canRead,
+        saved,
+        liked,
         requiresAccount: !canRead
       }
     });

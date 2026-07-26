@@ -1,5 +1,6 @@
 import { Preference } from '../models/Preference.js';
 import { User } from '../models/User.js';
+import { Article } from '../models/Article.js';
 
 const cleanStringArray = (value) => {
   if (!Array.isArray(value)) {
@@ -48,5 +49,57 @@ export const savePreferences = async (userId, payload) => {
     },
     { new: true, upsert: true, runValidators: true }
   );
+};
+
+export const toggleBookmark = async (userId, articleId) => {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    return null;
+  }
+
+  const alreadySaved = user.savedArticles.some((savedId) => String(savedId) === String(articleId));
+
+  if (alreadySaved) {
+    user.savedArticles.pull(articleId);
+  } else {
+    user.savedArticles.push(articleId);
+  }
+
+  return user.save();
+};
+
+export const toggleLike = async (userId, articleId) => {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    return null;
+  }
+
+  const alreadyLiked = user.likedArticles.some((likedId) => String(likedId) === String(articleId));
+
+  if (alreadyLiked) {
+    user.likedArticles.pull(articleId);
+  } else {
+    user.likedArticles.push(articleId);
+  }
+
+  return user.save();
+};
+
+export const getBookmarkedArticles = async (userId) => {
+  const user = await User.findById(userId).select('savedArticles');
+
+  return Article.find({ _id: { $in: user?.savedArticles || [] } })
+    .sort({ createdAt: -1 })
+    .populate('owner', 'name email avatar');
+};
+
+export const getLikedArticles = async (userId) => {
+  const user = await User.findById(userId).select('likedArticles');
+
+  return Article.find({ _id: { $in: user?.likedArticles || [] } })
+    .sort({ createdAt: -1 })
+    .populate('owner', 'name email avatar');
 };
 

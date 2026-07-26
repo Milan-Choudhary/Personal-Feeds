@@ -30,7 +30,19 @@ const userSchema = new mongoose.Schema(
     interests: {
       type: [String],
       default: []
-    }
+    },
+    savedArticles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Article'
+      }
+    ],
+    likedArticles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Article'
+      }
+    ]
   },
   {
     timestamps: true,

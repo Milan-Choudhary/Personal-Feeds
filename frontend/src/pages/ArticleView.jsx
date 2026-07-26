@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { Bookmark, Heart } from 'lucide-react';
 import Loader from '../components/Loader.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 import { formatDate, isArticleUpdated } from '../utils/helpers.js';
 
@@ -10,15 +12,21 @@ const fallbackImage =
 const ArticleView = () => {
   const { id } = useParams();
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const loadArticle = async () => {
       try {
         const { data } = await api.get(`/articles/${id}`);
         setArticle(data.article);
+        setSaved(Boolean(data.article?.saved));
+        setLiked(Boolean(data.article?.liked));
       } catch (err) {
         setError(err.response?.data?.message || 'Unable to load article.');
       } finally {
@@ -28,6 +36,36 @@ const ArticleView = () => {
 
     loadArticle();
   }, [id]);
+
+  const handleToggleBookmark = async () => {
+    if (!isAuthenticated || busy) return;
+
+    setBusy(true);
+
+    try {
+      await api.post(`/users/articles/${id}/bookmark`);
+      setSaved((current) => !current);
+    } catch {
+      // ignore
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleLike = async () => {
+    if (!isAuthenticated || busy) return;
+
+    setBusy(true);
+
+    try {
+      await api.post(`/users/articles/${id}/like`);
+      setLiked((current) => !current);
+    } catch {
+      // ignore
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (loading) return <Loader label="Loading article" />;
   if (error) return <p className="alert alert-error page-alert">{error}</p>;
@@ -48,6 +86,30 @@ const ArticleView = () => {
         </div>
       </div>
       <img src={article.image || fallbackImage} alt="" className="article-hero-image" />
+      {isAuthenticated && (
+        <div className="article-view-actions">
+          <button
+            type="button"
+            className={`button button-secondary ${saved ? 'active-action saved-action' : ''}`}
+            onClick={handleToggleBookmark}
+            disabled={busy}
+            aria-pressed={saved}
+          >
+            <Bookmark size={18} className="action-icon" aria-hidden="true" />
+            {saved ? 'Saved' : 'Save'}
+          </button>
+          <button
+            type="button"
+            className={`button button-secondary ${liked ? 'active-action liked-action' : ''}`}
+            onClick={handleToggleLike}
+            disabled={busy}
+            aria-pressed={liked}
+          >
+            <Heart size={18} className="action-icon" aria-hidden="true" />
+            {liked ? 'Liked' : 'Like'}
+          </button>
+        </div>
+      )}
       {article.canRead ? (
         <div className="article-content">
           {article.content.split('\n').map((paragraph) => (
