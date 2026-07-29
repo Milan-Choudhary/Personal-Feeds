@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Pencil, Plus, Trash2, UserRound, X } from 'lucide-react';
+import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import ArticleCard from '../components/ArticleCard.jsx';
 import ArticleCardSkeleton from '../components/ArticleCardSkeleton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -136,20 +135,8 @@ const Dashboard = () => {
   };
 
   return (
-    <section className="dashboard-layout">
-      <aside className="sidebar">
-        <h1>Dashboard</h1>
-        <Link to="/profile" className="sidebar-link">
-          <UserRound size={18} aria-hidden="true" />
-          Profile
-        </Link>
-        <Link to="/preferences" className="sidebar-link">
-          Preferences
-        </Link>
-      </aside>
-
-      <main className="dashboard-main">
-        <div className="section-heading">
+    <>
+      <div className="section-heading">
           <div>
             <p className="eyebrow">Signed in as {user?.name}</p>
             <h2>Your Articles</h2>
@@ -298,8 +285,7 @@ const Dashboard = () => {
             ))}
           </div>
         )}
-      </main>
-    </section>
+    </>
   );
 };
 

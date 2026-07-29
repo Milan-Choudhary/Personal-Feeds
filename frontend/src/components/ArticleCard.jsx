@@ -8,7 +8,7 @@ import { estimateReadTime, formatDate, isArticleUpdated } from '../utils/helpers
 const fallbackImage =
   'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=1000&q=80';
 
-const ArticleCard = ({ article }) => {
+const ArticleCard = ({ article, onBookmarkToggle, onLikeToggle }) => {
   const { isAuthenticated } = useAuth();
   const isUpdated = isArticleUpdated(article);
   const [saved, setSaved] = useState(article.saved || false);
@@ -27,7 +27,15 @@ const ArticleCard = ({ article }) => {
 
     try {
       await api.post(`/users/articles/${article._id}/bookmark`);
-      setSaved((current) => !current);
+      setSaved((current) => {
+        const next = !current;
+        try {
+          onBookmarkToggle?.(next, article._id);
+        } catch (e) {
+          // ignore
+        }
+        return next;
+      });
     } catch {
       // ignore failures silently
     } finally {
@@ -42,7 +50,15 @@ const ArticleCard = ({ article }) => {
 
     try {
       await api.post(`/users/articles/${article._id}/like`);
-      setLiked((current) => !current);
+      setLiked((current) => {
+        const next = !current;
+        try {
+          onLikeToggle?.(next, article._id);
+        } catch (e) {
+          // ignore
+        }
+        return next;
+      });
     } catch {
       // ignore failures silently
     } finally {
