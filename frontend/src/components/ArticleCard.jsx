@@ -79,7 +79,7 @@ const ArticleCard = ({ article, onBookmarkToggle, onLikeToggle }) => {
           )}
           <span>
             <Clock3 size={15} aria-hidden="true" />
-            {formatDate(article.createdAt)}
+            {formatDate(article.publishedAt || article.createdAt)}
           </span>
           <span>
             <Timer size={15} aria-hidden="true" />

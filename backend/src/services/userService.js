@@ -66,6 +66,12 @@ export const toggleBookmark = async (userId, articleId) => {
     user.savedArticles.push(articleId);
   }
 
+  await Article.findByIdAndUpdate(articleId, { $inc: { bookmarks: alreadySaved ? -1 : 1 } });
+
+  if (alreadySaved) {
+    await Article.updateOne({ _id: articleId, bookmarks: { $lt: 0 } }, { bookmarks: 0 });
+  }
+
   return user.save();
 };
 
@@ -82,6 +88,12 @@ export const toggleLike = async (userId, articleId) => {
     user.likedArticles.pull(articleId);
   } else {
     user.likedArticles.push(articleId);
+  }
+
+  await Article.findByIdAndUpdate(articleId, { $inc: { likes: alreadyLiked ? -1 : 1 } });
+
+  if (alreadyLiked) {
+    await Article.updateOne({ _id: articleId, likes: { $lt: 0 } }, { likes: 0 });
   }
 
   return user.save();
@@ -102,4 +114,3 @@ export const getLikedArticles = async (userId) => {
     .sort({ createdAt: -1 })
     .populate('owner', 'name email avatar');
 };
-

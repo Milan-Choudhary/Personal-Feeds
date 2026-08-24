@@ -35,7 +35,10 @@ MONGO_URI=mongodb://127.0.0.1:27017/personal-feed
 JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
+PUBLIC_NEWS_RETENTION_DAYS=5
 ```
+
+Fetched public articles are refreshed periodically and removed after the configured retention period. Publisher-created articles are retained because they belong to a user.
 
 ## Endpoints
 

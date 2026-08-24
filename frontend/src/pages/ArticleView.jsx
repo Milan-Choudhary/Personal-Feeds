@@ -81,7 +81,7 @@ const ArticleView = () => {
         <p>{article.summary}</p>
         <div className="meta-row">
           <span>By {article.author}</span>
-          <span>{formatDate(article.createdAt)}</span>
+          <span>{formatDate(article.publishedAt || article.createdAt)}</span>
           {isUpdated && <span className="updated-pill">Updated {formatDate(article.updatedAt)}</span>}
         </div>
       </div>
@@ -112,8 +112,8 @@ const ArticleView = () => {
       )}
       {article.canRead ? (
         <div className="article-content">
-          {article.content.split('\n').map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {(article.content || article.markdownContent || '').split('\n').map((paragraph, index) => (
+            <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
           ))}
         </div>
       ) : (

@@ -15,6 +15,10 @@ export const isArticleUpdated = (article = {}) => {
 };
 
 export const estimateReadTime = (article = {}) => {
+  if (article.readingTime) {
+    return `${article.readingTime} min read`;
+  }
+
   const text = [article.title, article.summary, article.content].filter(Boolean).join(' ');
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.ceil(words / 220));

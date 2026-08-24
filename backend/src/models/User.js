@@ -42,6 +42,12 @@ const userSchema = new mongoose.Schema(
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Article'
       }
+    ],
+    readArticles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Article'
+      }
     ]
   },
   {
@@ -58,4 +64,3 @@ userSchema.set('toJSON', {
 });
 
 export const User = mongoose.model('User', userSchema);
-

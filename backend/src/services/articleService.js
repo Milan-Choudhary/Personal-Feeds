@@ -1,6 +1,9 @@
 import { Article } from '../models/Article.js';
+import { User } from '../models/User.js';
+import { rankArticles } from './recommendationService.js';
+import { refreshPublicArticles } from './publicNewsService.js';
 
-const allowedArticleFields = ['title', 'summary', 'content', 'category', 'author', 'image'];
+const allowedArticleFields = ['title', 'summary', 'description', 'content', 'markdownContent', 'category', 'author', 'image', 'tags'];
 
 const escapeRegex = (value) => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -17,6 +20,8 @@ const pickArticlePayload = (payload) => {
 };
 
 export const getArticles = async (filters = {}) => {
+  await refreshPublicArticles();
+
   const query = {};
 
   if (filters.category) {
@@ -31,7 +36,9 @@ export const getArticles = async (filters = {}) => {
     query.$text = { $search: String(filters.search).trim() };
   }
 
-  return Article.find(query).select('-content').sort({ createdAt: -1 }).populate('owner', 'name email avatar');
+  const sort = filters.sort === 'latest' ? { publishedAt: -1, createdAt: -1 } : { publishedAt: -1, createdAt: -1 };
+
+  return Article.find(query).select('-content').sort(sort).populate('owner', 'name email avatar');
 };
 
 export const getArticleById = async (articleId) => {
@@ -39,7 +46,16 @@ export const getArticleById = async (articleId) => {
 };
 
 export const createArticle = async (payload, userId) => {
-  return Article.create({ ...pickArticlePayload(payload), owner: userId });
+  const articlePayload = pickArticlePayload(payload);
+
+  return Article.create({
+    ...articlePayload,
+    description: articlePayload.description || articlePayload.summary,
+    markdownContent: articlePayload.markdownContent || articlePayload.content,
+    publishedAt: new Date(),
+    readingTime: Math.max(1, Math.ceil([articlePayload.title, articlePayload.summary, articlePayload.content].join(' ').split(/\s+/).filter(Boolean).length / 220)),
+    owner: userId
+  });
 };
 
 export const updateArticle = async (articleId, payload, userId) => {
@@ -55,4 +71,17 @@ export const deleteArticle = async (articleId, userId) => {
 
 export const getArticlesByOwner = async (userId) => {
   return Article.find({ owner: userId }).sort({ createdAt: -1 });
+};
+
+export const getRankedArticles = async (filters = {}, user = null) => {
+  const articles = await getArticles(filters);
+  return rankArticles(articles, user);
+};
+
+export const recordArticleRead = async (articleId, userId = null) => {
+  await Article.findByIdAndUpdate(articleId, { $inc: { views: 1 } });
+
+  if (userId) {
+    await User.findByIdAndUpdate(userId, { $addToSet: { readArticles: articleId } });
+  }
 };

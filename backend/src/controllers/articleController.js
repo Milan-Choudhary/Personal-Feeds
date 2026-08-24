@@ -2,14 +2,15 @@ import {
   createArticle,
   deleteArticle,
   getArticleById,
-  getArticles,
   getArticlesByOwner,
+  getRankedArticles,
+  recordArticleRead,
   updateArticle
 } from '../services/articleService.js';
 
 export const listArticles = async (req, res, next) => {
   try {
-    const articles = await getArticles(req.query);
+    const articles = await getRankedArticles(req.query, req.user);
     const savedIds = new Set(req.user?.savedArticles?.map((id) => String(id)) || []);
     const likedIds = new Set(req.user?.likedArticles?.map((id) => String(id)) || []);
 
@@ -42,6 +43,7 @@ export const showArticle = async (req, res, next) => {
     const canRead = Boolean(req.user);
     const saved = Boolean(req.user?.savedArticles?.some((id) => String(id) === String(article._id)));
     const liked = Boolean(req.user?.likedArticles?.some((id) => String(id) === String(article._id)));
+    await recordArticleRead(article._id, req.user?._id);
 
     if (!canRead) {
       delete articleResponse.content;
