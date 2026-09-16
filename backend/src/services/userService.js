@@ -114,3 +114,59 @@ export const getLikedArticles = async (userId) => {
     .sort({ createdAt: -1 })
     .populate('owner', 'name email avatar');
 };
+
+export const getUserStats = async (userId) => {
+  const user = await User.findById(userId).select('readArticles followers following');
+
+  if (!user) {
+    return null;
+  }
+
+  const [readingSummary, createdArticles] = await Promise.all([
+    Article.aggregate([
+      { $match: { _id: { $in: user.readArticles } } },
+      { $group: { _id: null, minutes: { $sum: '$readingTime' } } }
+    ]),
+    Article.countDocuments({ owner: userId })
+  ]);
+
+  return {
+    readingTime: readingSummary[0]?.minutes || 0,
+    followers: user.followers.length,
+    following: user.following.length,
+    createdArticles
+  };
+};
+
+export const toggleFollow = async (userId, targetUserId) => {
+  if (String(userId) === String(targetUserId)) {
+    const error = new Error('You cannot follow yourself');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const [user, targetUser] = await Promise.all([
+    User.findById(userId).select('following'),
+    User.findById(targetUserId).select('followers')
+  ]);
+
+  if (!user || !targetUser) {
+    return null;
+  }
+
+  const alreadyFollowing = user.following.some((id) => String(id) === String(targetUserId));
+  const update = alreadyFollowing ? { $pull: { following: userId } } : { $addToSet: { following: targetUserId } };
+  const targetUpdate = alreadyFollowing ? { $pull: { followers: userId } } : { $addToSet: { followers: userId } };
+
+  await Promise.all([
+    User.updateOne({ _id: userId }, update),
+    User.updateOne({ _id: targetUserId }, targetUpdate)
+  ]);
+
+  const updatedTarget = await User.findById(targetUserId).select('followers');
+
+  return {
+    following: !alreadyFollowing,
+    followers: updatedTarget?.followers.length || 0
+  };
+};

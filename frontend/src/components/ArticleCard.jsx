@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Clock3, Heart, LockKeyhole, MoveRight, Timer } from 'lucide-react';
+import FollowButton from './FollowButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 import { estimateReadTime, formatDate, isArticleUpdated } from '../utils/helpers.js';
@@ -91,7 +92,10 @@ const ArticleCard = ({ article, onBookmarkToggle, onLikeToggle }) => {
         </h2>
         <p>{article.summary}</p>
         <div className="article-card-footer">
-          <span className="article-author">By {article.author}</span>
+          <div className="article-author-row">
+            <span className="article-author">By {article.author}</span>
+            <FollowButton owner={article.owner} following={article.following} />
+          </div>
           <div className="article-card-actions">
             {isAuthenticated && (
               <button

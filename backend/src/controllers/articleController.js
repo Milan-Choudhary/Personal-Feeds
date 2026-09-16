@@ -21,6 +21,10 @@ export const listArticles = async (req, res, next) => {
         ...articleObject,
         saved: Boolean(savedIds.has(String(articleObject._id))),
         liked: Boolean(likedIds.has(String(articleObject._id))),
+        following: Boolean(
+          articleObject.owner?._id &&
+            req.user?.following?.some((id) => String(id) === String(articleObject.owner._id))
+        ),
         canRead: Boolean(req.user)
       };
     });
@@ -43,6 +47,9 @@ export const showArticle = async (req, res, next) => {
     const canRead = Boolean(req.user);
     const saved = Boolean(req.user?.savedArticles?.some((id) => String(id) === String(article._id)));
     const liked = Boolean(req.user?.likedArticles?.some((id) => String(id) === String(article._id)));
+    const following = Boolean(
+      article.owner?._id && req.user?.following?.some((id) => String(id) === String(article.owner._id))
+    );
     await recordArticleRead(article._id, req.user?._id);
 
     if (!canRead) {
@@ -55,6 +62,7 @@ export const showArticle = async (req, res, next) => {
         canRead,
         saved,
         liked,
+        following,
         requiresAccount: !canRead
       }
     });

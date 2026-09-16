@@ -54,3 +54,38 @@ export const loginUser = async ({ email, password }) => {
   };
 };
 
+export const findUserForPasswordReset = async ({ email }) => {
+  if (!email) {
+    throw createHttpError(400, 'Email is required');
+  }
+
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+
+  if (!user) {
+    throw createHttpError(404, 'No account found with that email');
+  }
+
+  return { email: user.email };
+};
+
+export const resetUserPassword = async ({ email, password }) => {
+  if (!email || !password) {
+    throw createHttpError(400, 'Email and new password are required');
+  }
+
+  if (password.length < 6) {
+    throw createHttpError(400, 'Password must be at least 6 characters');
+  }
+
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+
+  if (!user) {
+    throw createHttpError(404, 'No account found with that email');
+  }
+
+  user.password = await bcrypt.hash(password, 12);
+  await user.save();
+
+  return { message: 'Password updated successfully' };
+};
+

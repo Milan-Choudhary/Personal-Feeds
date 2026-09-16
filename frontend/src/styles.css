@@ -170,6 +170,20 @@ main {
   background: var(--primary-dark);
 }
 
+.button-link {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  color: var(--primary);
+  background: transparent;
+  font-weight: 700;
+}
+
+.button-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
 .button-secondary {
   border: 1px solid var(--line);
   color: var(--text);
@@ -397,6 +411,25 @@ html[data-theme="dark"] .article-card {
   font-weight: 700;
 }
 
+.article-author-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.follow-button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.78rem;
+}
+
+.following-action {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -559,6 +592,48 @@ a:focus-visible {
   background: var(--nav-hover);
   color: var(--primary-dark);
   font-weight: 750;
+}
+
+.stats-bar {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.stats-bar-title {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stats-list {
+  display: grid;
+  gap: 12px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary);
+}
+
+.stat-item span {
+  display: grid;
+  gap: 2px;
+}
+
+.stat-item strong {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.stat-item small {
+  color: var(--muted);
+  font-size: 0.76rem;
 }
 
 .dashboard-main {

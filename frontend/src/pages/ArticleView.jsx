@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Bookmark, Heart } from 'lucide-react';
 import Loader from '../components/Loader.jsx';
+import FollowButton from '../components/FollowButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 import { formatDate, isArticleUpdated } from '../utils/helpers.js';
@@ -79,8 +80,9 @@ const ArticleView = () => {
         <span className="tag">{article.category}</span>
         <h1>{article.title}</h1>
         <p>{article.summary}</p>
-        <div className="meta-row">
+        <div className="meta-row article-author-row">
           <span>By {article.author}</span>
+          <FollowButton owner={article.owner} following={article.following} />
           <span>{formatDate(article.publishedAt || article.createdAt)}</span>
           {isUpdated && <span className="updated-pill">Updated {formatDate(article.updatedAt)}</span>}
         </div>
